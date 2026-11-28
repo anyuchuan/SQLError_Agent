@@ -3,11 +3,10 @@
 import csv
 import random
 import re
-from collections import Counter, defaultdict
-from pathlib import Path
+from collections import Counter
 
 
-DATA_DIR = Path(__file__).resolve().parent
+DATA_DIR = __file__.replace("\\", "/").rpartition("/")[0] or "."
 ERROR_CODE = re.compile(r"ERROR (\d+)")
 UNKNOWN_COLUMN = re.compile(r"Unknown column '([^']+)'")
 NO_CODE = "无错误码"
@@ -22,7 +21,7 @@ def field(row, index):
 
 
 def write_csv(filename, header, rows):
-    with (DATA_DIR / filename).open("w", encoding="utf-8-sig", newline="") as file:
+    with open(f"{DATA_DIR}/{filename}", "w", encoding="utf-8-sig", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(header)
         writer.writerows(rows)
@@ -31,14 +30,14 @@ def write_csv(filename, header, rows):
 def main():
     code_counts = Counter()
     column_counts = Counter()
-    records_by_code = defaultdict(list)
+    samples_by_code = {}
 
     try:
-        with (DATA_DIR / "raw_errors.csv").open(
-            encoding="utf-8-sig", newline=""
+        with open(
+            f"{DATA_DIR}/raw_errors.csv", encoding="utf-8-sig", newline=""
         ) as file:
             # csv.reader 会返回空行，同时把带引号的多行字段读作同一条记录。
-            reader = csv.reader(file, strict=True)
+            reader = csv.reader(file)
             header = [name.strip() for name in next(reader, [])]
             positions = {name: index for index, name in enumerate(header)}
             for name in ("error_message", "sql_text"):
@@ -51,7 +50,14 @@ def main():
                 match = ERROR_CODE.search(message)
                 code = match.group(1) if match else NO_CODE
                 code_counts[code] += 1
-                records_by_code[code].append((sql, message))
+                # 同组内按记录抽样，重复内容也有独立的抽样机会。
+                samples = samples_by_code.setdefault(code, [])
+                if len(samples) < 3:
+                    samples.append((code, sql, message))
+                else:
+                    index = random.randrange(code_counts[code])
+                    if index < 3:
+                        samples[index] = (code, sql, message)
 
                 # 记录中每个成功提取的列名都计数，包括重复记录和无错误码记录。
                 column_counts.update(UNKNOWN_COLUMN.findall(message))
@@ -73,15 +79,10 @@ def main():
             column_counts.most_common(),
         )
 
-        samples = []
-        for code, count in ranked_codes[:3]:
-            # 按记录位置无放回抽样。内容重复的记录仍有各自的抽样机会。
-            for sql, message in random.sample(records_by_code[code], min(3, count)):
-                samples.append((code, sql, message))
         write_csv(
             "out_3_typical_samples.csv",
             ("MySQL错误码", "sql_text", "error_message"),
-            samples,
+            (sample for code, _ in ranked_codes[:3] for sample in samples_by_code[code]),
         )
     except (OSError, csv.Error) as error:
         raise SystemExit(f"写入分析结果失败：{error}") from error
