@@ -1,0 +1,16 @@
+[
+  {
+    "regex": "[，；（）]",
+    "translation": "SQL 语句里可能混入了中文全角标点。",
+    "location": "第 {line} 行第 {column} 列，匹配到 {match}。",
+    "concept": "SQL 的逗号、分号和括号通常要使用半角字符。",
+    "guidance": "切换到英文输入法，将这里的全角标点改成对应的半角标点，再重新运行。"
+  },
+  {
+    "regex": "\\b(?!(?:SELECT|DISTINCT|ALL|BY|AS|AND|OR|WHERE|HAVING|WHEN|THEN|ELSE|NOT|ON|ORDER|GROUP|FROM|LIMIT|OFFSET|OVER|IS|LIKE|ILIKE|REGEXP|RLIKE|DIV|MOD)\\b)[^\\W\\d]\\w*[ \\t\\r\\n]+(?:SUM|COUNT)\\s*\\(",
+    "translation": "字段名与 SUM 或 COUNT 调用之间可能漏写了逗号。",
+    "location": "第 {line} 行第 {column} 列起，匹配到 {match}。",
+    "concept": "SELECT 列表中的各个输出项通常用逗号分隔，聚合函数调用也可以是一个独立的输出项。",
+    "guidance": "检查这两项是否分别属于 SELECT 列表。如果是，在 SUM 或 COUNT 前补上半角逗号，再重新运行。"
+  }
+]
