@@ -1,0 +1,25 @@
+rank,error_code,error_keyword,error_meaning_zh,count,percentage,cumulative_percentage
+1,1064,Error in your SQL syntax,SQL 语法错误,697,43.02,43.02
+2,1054,Unknown column,无法识别指定列,467,28.83,71.85
+3,1146,Table doesn't exist,指定的表不存在,128,7.90,79.75
+4,1052,Column is ambiguous,列引用有歧义,90,5.56,85.31
+5,1140,Aggregated query without GROUP BY,无分组的聚合查询包含非聚合列,61,3.77,89.07
+6,1046,No database selected,未选择数据库,49,3.02,92.10
+7,1055,Not in GROUP BY clause,表达式不满足分组要求,31,1.91,94.01
+8,1111,Invalid use of group function,聚合函数使用不当,17,1.05,95.06
+9,1305,FUNCTION does not exist,指定函数不存在,13,0.80,95.86
+10,1049,Unknown database,无法识别指定数据库,10,0.62,96.48
+11,1630,FUNCTION does not exist; function name parsing,未找到函数，需核对函数名解析规则,10,0.62,97.10
+12,1066,Not unique table/alias,表名或别名不唯一,8,0.49,97.59
+13,1109,Unknown table,当前上下文无法识别指定表,8,0.49,98.09
+14,1007,Can't create database; database exists,无法创建数据库，数据库已存在,7,0.43,98.52
+15,1056,Can't group on,无法按指定项分组,6,0.37,98.89
+16,1050,Table already exists,表已存在,4,0.25,99.14
+17,1525,Incorrect DATE value,日期值不合法,4,0.25,99.38
+18,1136,Column count doesn't match value count,列数与值的数量不一致,2,0.12,99.51
+19,1241,Operand should contain 1 column(s),操作数应仅含一列,2,0.12,99.63
+20,1242,Subquery returns more than 1 row,子查询返回多行,2,0.12,99.75
+21,1103,Incorrect table name,表名不合法,1,0.06,99.81
+22,1327,Undeclared variable,变量未声明,1,0.06,99.88
+23,1824,Failed to open the referenced table,无法打开被引用的表,1,0.06,99.94
+24,3730,Cannot drop table referenced by a foreign key,表被外键引用，无法删除,1,0.06,100.00
